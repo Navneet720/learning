@@ -11,11 +11,21 @@ public class Account {
 
     private double balance;//5000
 
+
     public Account(String accountHolder, String accountNumber, Double balance) {
 
         this.accountHolder = accountHolder;
         this.accountNumber = accountNumber;
         this.balance = balance;
+    }
+
+    //get
+    public Account(int id, String accountHolder, String accountNumber, Double balance) {
+
+        this.accountHolder = accountHolder;
+        this.accountNumber = accountNumber;
+        this.balance = balance;
+        this.id = id;
     }
 
     public String getAccountHolder() {
@@ -28,5 +38,9 @@ public class Account {
 
     public double getBalance() {
         return balance;
+    }
+
+    public int getId() {
+        return id;
     }
 }
