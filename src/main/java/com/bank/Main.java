@@ -2,6 +2,7 @@ package com.bank;
 
 import com.bank.dao.AccountDAO;
 import com.bank.model.Account;
+import com.bank.service.AccountService;
 import com.bank.util.DBConnection;
 
 import java.util.List;
@@ -11,12 +12,12 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
 
-//        Account account = new Account("jaya baby", "ACC1006", 9000.00);//
-
-        Scanner sc = new Scanner(System.in);
         AccountDAO accountDAO = new AccountDAO();
+        Scanner sc = new Scanner(System.in);
+        AccountService service = new AccountService(accountDAO);
 
         while (true) {
+
             System.out.println("===============================");
             System.out.println("=========BANK System =========");
             System.out.println("===============================");
@@ -47,7 +48,7 @@ public class Main {
                         double balance = Double.parseDouble(sc.nextLine());
 
                         Account account = new Account(name, accountNumber, balance);
-                        boolean created = accountDAO.createAccount(account);
+                        boolean created = service.createAccount(account);
 
                         if (created) {
 
@@ -60,7 +61,7 @@ public class Main {
 
                     case 2:
 
-                        List<Account> accounts = accountDAO.getAllAccounts();
+                        List<Account> accounts = service.getAllAccounts();
 
                         System.out.println("=========BANK Customer details=========");
 
@@ -82,7 +83,7 @@ public class Main {
 
                         int searchId = Integer.parseInt(sc.nextLine());
 
-                        Account found = accountDAO.getAccountById(searchId);
+                        Account found = service.getAccountById(searchId);
 
                         if (found != null) {
 
@@ -111,7 +112,7 @@ public class Main {
                         System.out.print("Enter new customer name: ");
                         String newName = sc.nextLine();
 
-                        boolean updated = accountDAO.updateAccount(updateId, newName);
+                        boolean updated = service.updateAccount(updateId, newName);
 
                         if (updated) {
                             System.out.println("Account updated successfully");
@@ -126,7 +127,7 @@ public class Main {
                         System.out.println("enter account ID");
                         int deleteId = Integer.parseInt(sc.nextLine());
 
-                        boolean deleted = accountDAO.deleteAccount(deleteId);
+                        boolean deleted = service.deleteAccount(deleteId);
 
                         if (deleted) {
                             System.out.println("Account deleted successfully!");
@@ -143,10 +144,8 @@ public class Main {
 
                         return;
 
-
                     default:
                         System.out.println("account creation failed ");
-
 
                 }
             } catch (NumberFormatException e) {
@@ -155,51 +154,6 @@ public class Main {
                 System.out.println("something went wrong" + e.getMessage());
             }
         }
-
-
-//        AccountDAO accountDAO = new AccountDAO();
-
-
-//        boolean result = accountDAO.createAccount(account);
-
-//        if (result) {
-//            System.out.println("account create succesfully ");
-//        } else {
-//            System.out.println("account creation failed ");
-//        }
-
-//getall
-//        AccountDAO accountDAO = new AccountDAO();
-
-
-//        update
-//        AccountDAO accountDAO = new AccountDAO();
-//
-//        boolean result = accountDAO.updateAccount(account);
-//
-//        if (result) {
-//            System.out.println("Account updated successfully");
-//        } else {
-//            System.out.println("Account update failed");
-//        }
-
-
-//delete
-//        AccountDAO dao = new AccountDAO();
-//
-//        int accountId = 2;
-//
-//        boolean result = dao.deleteAccount(accountId);
-//
-//        if (result) {
-//
-//            System.out.println("Account deleted successfully!");
-//
-//        } else {
-//
-//            System.out.println("Account not found or deletion failed!");
-//
-//        }
 
     }
 
