@@ -10,29 +10,29 @@ public class AccountService {
     private final AccountDAO accountDAO;
 
     public AccountService(AccountDAO accountDA) {
-        this.accountDAO = new AccountDAO();
+        this.accountDAO = accountDA;
     }
 
 
     public boolean createAccount(Account account) {
         if (account == null) {
             throw new IllegalArgumentException(
-                    "Account canot be null"
+                    "Account cannot be null"
             );
         }
         if (account.getAccountHolder() == null || account.getAccountHolder().trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "Name canot be null"
+                    "Account holder name cannot be blank"
             );
         }
-        if (account.getAccountNumber() == null) {
+        if (account.getAccountNumber() == null || account.getAccountNumber().trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "Account Number canot be null"
+                    "Account number cannot be blank"
             );
         }
-        if (account.getBalance() < 0 || account.getBalance() == 0) {
+        if (!Double.isFinite(account.getBalance()) || account.getBalance() < 0) {
             throw new IllegalArgumentException(
-                    "balance canot be less than 0 or negative "
+                    "Balance must be a finite, non-negative amount"
             );
         }
 
@@ -44,15 +44,45 @@ public class AccountService {
     }
 
     public boolean updateAccount(int id, String name) {
+        validateId(id);
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account holder name cannot be blank");
+        }
         return accountDAO.updateAccount(id, name);
     }
 
     public Account getAccountById(int id) {
+        validateId(id);
         return accountDAO.getAccountById(id);
     }
 
     public boolean deleteAccount(int id) {
+        validateId(id);
         return accountDAO.deleteAccount(id);
     }
 
+    public boolean depositMoney(int id, double amount) {
+        validateId(id);
+        validateTransactionAmount(amount);
+        return accountDAO.depositMoney(id, amount);
+    }
+
+
+    public boolean withdrawMoney(int id, double amount) {
+        validateId(id);
+        validateTransactionAmount(amount);
+        return accountDAO.withdrawMoney(id, amount);
+    }
+
+    private void validateId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Account ID must be positive");
+        }
+    }
+
+    private void validateTransactionAmount(double amount) {
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Transaction amount must be a finite, positive amount");
+        }
+    }
 }

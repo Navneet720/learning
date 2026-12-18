@@ -1,9 +1,9 @@
 package com.bank;
 
 import com.bank.dao.AccountDAO;
+import com.bank.dao.AccountDAOImpl;
 import com.bank.model.Account;
 import com.bank.service.AccountService;
-import com.bank.util.DBConnection;
 
 import java.util.List;
 import java.util.Scanner;
@@ -12,7 +12,7 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
 
-        AccountDAO accountDAO = new AccountDAO();
+        AccountDAO accountDAO = new AccountDAOImpl();
         Scanner sc = new Scanner(System.in);
         AccountService service = new AccountService(accountDAO);
 
@@ -28,7 +28,8 @@ public class Main {
             System.out.println("4. Update Account");
             System.out.println("5. Delete Account ");
             System.out.println("6. exit ");
-
+            System.out.println("7. Deposit Money");
+            System.out.println("8. Withdraw Money");
             System.out.println("enter your choice");
 
             try {
@@ -144,6 +145,42 @@ public class Main {
 
                         return;
 
+                    case 7:
+
+                        System.out.print("Enter account ID: ");
+                        int depositId = Integer.parseInt(sc.nextLine());
+
+                        System.out.print("Enter deposit amount: ");
+                        double depositAmount = Double.parseDouble(sc.nextLine());
+
+                        boolean depositResult =
+                                service.depositMoney(depositId, depositAmount);
+
+                        if (depositResult) {
+                            System.out.println("Money deposited successfully!");
+                        } else {
+                            System.out.println("Account not found or deposit failed!");
+                        }
+
+                        break;
+                    case 8:
+
+                        System.out.print("Enter account ID: ");
+                        int withdrawId = Integer.parseInt(sc.nextLine());
+
+                        System.out.print("Enter withdrawal amount: ");
+                        double withdrawAmount = Double.parseDouble(sc.nextLine());
+
+                        boolean withdrawResult =
+                                service.withdrawMoney(withdrawId, withdrawAmount);
+
+                        if (withdrawResult) {
+                            System.out.println("Money withdrawn successfully!");
+                        } else {
+                            System.out.println("Insufficient balance or account not found!");
+                        }
+
+                        break;
                     default:
                         System.out.println("account creation failed ");
 
@@ -165,7 +202,15 @@ public class Main {
 //service
 //|
 //AccountDAO
+//
+//AccountDAOImpl
 //|
 //DBConnection
 //|
 //Postgres
+
+//1: Single Responsibility Principle (SRP)
+//2: Open/Closed principle: good approach :use of interface
+//3:liskov Substitution principle :this about inheritance
+//4 interface Segregation prickle:better aproch small interfaced
+//5 dependepcy inversion principle :
