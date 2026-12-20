@@ -11,6 +11,7 @@ public class AccountService {
 
     public AccountService(AccountDAO accountDA) {
         this.accountDAO = accountDA;
+        AccountDAO accountDAO;
     }
 
 
@@ -74,6 +75,17 @@ public class AccountService {
         return accountDAO.withdrawMoney(id, amount);
     }
 
+
+    public boolean transferMoney(int fromAccountId, int toAccountId, double amount) {
+        validateId(fromAccountId);
+        validateId(toAccountId);
+        if (fromAccountId == toAccountId) {
+            throw new IllegalArgumentException("Source and destination accounts must be different");
+        }
+        validateTransactionAmount(amount);
+        return accountDAO.transferMoney(fromAccountId, toAccountId, amount);
+    }
+
     private void validateId(int id) {
         if (id <= 0) {
             throw new IllegalArgumentException("Account ID must be positive");
@@ -85,4 +97,6 @@ public class AccountService {
             throw new IllegalArgumentException("Transaction amount must be a finite, positive amount");
         }
     }
+
+
 }

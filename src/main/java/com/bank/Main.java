@@ -10,6 +10,7 @@ import java.util.Scanner;
 
 
 public class Main {
+
     public static void main(String[] args) {
 
         AccountDAO accountDAO = new AccountDAOImpl();
@@ -30,6 +31,7 @@ public class Main {
             System.out.println("6. exit ");
             System.out.println("7. Deposit Money");
             System.out.println("8. Withdraw Money");
+            System.out.println("9. Transfer Money");
             System.out.println("enter your choice");
 
             try {
@@ -181,6 +183,27 @@ public class Main {
                         }
 
                         break;
+
+                    case 9:
+                        System.out.print("Enter account ID From: ");
+                        int transferIdFrom = Integer.parseInt(sc.nextLine());
+
+                        System.out.print("Enter account ID To: ");
+                        int transferIdTo = Integer.parseInt(sc.nextLine());
+
+                        System.out.print("Enter transfer amount: ");
+                        double transferAmount = Double.parseDouble(sc.nextLine());
+
+                        boolean transferResult = service.transferMoney(
+                                transferIdFrom, transferIdTo, transferAmount);
+                        if (transferResult) {
+                            System.out.println("Money transferred successfully!");
+                        } else {
+                            System.out.println("Transfer failed: check the accounts and available balance.");
+                        }
+
+                        break;
+
                     default:
                         System.out.println("account creation failed ");
 
@@ -212,5 +235,5 @@ public class Main {
 //1: Single Responsibility Principle (SRP)
 //2: Open/Closed principle: good approach :use of interface
 //3:liskov Substitution principle :this about inheritance
-//4 interface Segregation prickle:better aproch small interfaced
-//5 dependepcy inversion principle :
+//4 interface Segregation prickle:better approach small interfaced
+//5 dependency inversion principle :

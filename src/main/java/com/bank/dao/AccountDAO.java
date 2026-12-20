@@ -21,4 +21,6 @@ public interface AccountDAO {
 
     public boolean withdrawMoney(int id, double amount);
 
+    public boolean transferMoney(int fromAccountId, int toAccountId, double amount);
+
 }

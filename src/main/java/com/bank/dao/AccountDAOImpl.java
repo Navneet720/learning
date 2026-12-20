@@ -194,4 +194,58 @@ public class AccountDAOImpl implements AccountDAO {
             return false;
         }
     }
+
+    public boolean transferMoney(int fromAccountId, int toAccountId, double amount) {
+        String lockSql = "SELECT id FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE";
+        String debitSql = "UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance >= ?";
+        String creditSql = "UPDATE accounts SET balance = balance + ? WHERE id = ?";
+
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                int foundAccounts = 0;
+                try (PreparedStatement lockPS = con.prepareStatement(lockSql)) {
+                    lockPS.setInt(1, fromAccountId);
+                    lockPS.setInt(2, toAccountId);
+                    try (ResultSet rs = lockPS.executeQuery()) {
+                        while (rs.next()) {
+                            foundAccounts++;
+                        }
+                    }
+                }
+                if (foundAccounts != 2) {
+                    con.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement debitPS = con.prepareStatement(debitSql)) {
+                    debitPS.setDouble(1, amount);
+                    debitPS.setInt(2, fromAccountId);
+                    debitPS.setDouble(3, amount);
+                    if (debitPS.executeUpdate() != 1) {
+                        con.rollback();
+                        return false;
+                    }
+                }
+
+                try (PreparedStatement creditPS = con.prepareStatement(creditSql)) {
+                    creditPS.setDouble(1, amount);
+                    creditPS.setInt(2, toAccountId);
+                    if (creditPS.executeUpdate() != 1) {
+                        con.rollback();
+                        return false;
+                    }
+                }
+
+                con.commit();
+                return true;
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
