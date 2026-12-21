@@ -3,6 +3,7 @@ package com.bank;
 import com.bank.dao.AccountDAO;
 import com.bank.dao.AccountDAOImpl;
 import com.bank.model.Account;
+import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 
 import java.util.List;
@@ -32,6 +33,8 @@ public class Main {
             System.out.println("7. Deposit Money");
             System.out.println("8. Withdraw Money");
             System.out.println("9. Transfer Money");
+            System.out.println("10. get history Money");
+
             System.out.println("enter your choice");
 
             try {
@@ -194,12 +197,35 @@ public class Main {
                         System.out.print("Enter transfer amount: ");
                         double transferAmount = Double.parseDouble(sc.nextLine());
 
-                        boolean transferResult = service.transferMoney(
-                                transferIdFrom, transferIdTo, transferAmount);
+                        boolean transferResult = service.transferMoney(transferIdFrom, transferIdTo, transferAmount);
+
                         if (transferResult) {
                             System.out.println("Money transferred successfully!");
                         } else {
                             System.out.println("Transfer failed: check the accounts and available balance.");
+                        }
+
+                        break;
+
+                    case 10:
+
+                        System.out.print("Enter account ID  ");
+                        int getTransactionId = Integer.parseInt(sc.nextLine());
+
+                        List<Transaction> transactionHistory = service.getTransactionHistory(getTransactionId);
+                        System.out.println("Transaction details : ");
+                        System.out.println("========================");
+                        for (Transaction t : transactionHistory) {
+
+                            System.out.println("Transaction Id : " + t.getId());
+                            System.out.println("Account Id : " + t.getAccountID());
+                            System.out.println("Transaction Type : " + t.getTransactionType());
+                            System.out.println("Amount : " + t.getAmount());
+                            System.out.println("Description : " + t.getDescription());
+                            System.out.println("Time created  : " + t.getCreatedAt());
+
+                            System.out.println("========================");
+
                         }
 
                         break;

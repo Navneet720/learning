@@ -2,6 +2,7 @@ package com.bank.service;
 
 import com.bank.dao.AccountDAO;
 import com.bank.model.Account;
+import com.bank.model.Transaction;
 
 import java.util.List;
 
@@ -85,6 +86,12 @@ public class AccountService {
         validateTransactionAmount(amount);
         return accountDAO.transferMoney(fromAccountId, toAccountId, amount);
     }
+
+    public List<Transaction> getTransactionHistory(int accountId) {
+        validateId(accountId);
+        return accountDAO.getTransactionHistory(accountId);
+    }
+
 
     private void validateId(int id) {
         if (id <= 0) {

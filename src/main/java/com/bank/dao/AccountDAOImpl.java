@@ -2,12 +2,11 @@ package com.bank.dao;
 
 
 import com.bank.model.Account;
+import com.bank.model.Transaction;
 import com.bank.util.DBConnection;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -196,6 +195,7 @@ public class AccountDAOImpl implements AccountDAO {
     }
 
     public boolean transferMoney(int fromAccountId, int toAccountId, double amount) {
+
         String lockSql = "SELECT id FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE";
         String debitSql = "UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance >= ?";
         String creditSql = "UPDATE accounts SET balance = balance + ? WHERE id = ?";
@@ -222,6 +222,7 @@ public class AccountDAOImpl implements AccountDAO {
                     debitPS.setDouble(1, amount);
                     debitPS.setInt(2, fromAccountId);
                     debitPS.setDouble(3, amount);
+
                     if (debitPS.executeUpdate() != 1) {
                         con.rollback();
                         return false;
@@ -237,6 +238,12 @@ public class AccountDAOImpl implements AccountDAO {
                     }
                 }
 
+                //records Sender history
+                insertTransaction(con, fromAccountId, "TRANSFER_OUT", amount, "Transfer to account " + toAccountId);
+
+                //records Receiver  history
+                insertTransaction(con, toAccountId, "TRANSFER_IN", amount, "Transfer from account " + fromAccountId);
+
                 con.commit();
                 return true;
             } catch (SQLException e) {
@@ -247,5 +254,61 @@ public class AccountDAOImpl implements AccountDAO {
             e.printStackTrace();
             return false;
         }
+
     }
+
+
+
+    private void insertTransaction(Connection con, int accountId, String transactionType, double amount, String description) {
+
+        String sql = "INSERT INTO transactions (account_id,transaction_type,amount,description) VALUES (?,?,?,?)";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, accountId);
+            ps.setString(2, transactionType);
+            ps.setDouble(3, amount);
+            ps.setString(4, description);
+            ps.executeUpdate();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public List<Transaction> getTransactionHistory(int accountId) {
+        List<Transaction> transactions = new ArrayList<>();
+
+        String sql = "SELECT id, account_id, transaction_type, amount, description, created_at FROM transactions WHERE account_id=? ORDER BY created_at DESC, id DESC";
+
+        try (
+                Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql);) {
+
+            ps.setInt(1, accountId);
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    Timestamp timestamp = rs.getTimestamp("created_at");
+
+                    Transaction transaction = new Transaction(rs.getInt("id"),
+                            rs.getInt("account_id"),
+                            rs.getString("transaction_type"),
+                            rs.getDouble("amount"),
+                            rs.getString("description"),
+                            timestamp.toLocalDateTime());
+
+                    transactions.add(transaction);
+
+                }
+
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return transactions;
+    }
+
+
 }
