@@ -3,6 +3,7 @@ package com.bank;
 import com.bank.dao.AccountDAO;
 import com.bank.dao.AccountDAOImpl;
 import com.bank.model.Account;
+import com.bank.model.AccountTransactionDetails;
 import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 import com.bank.exception.AccountNotFoundException;
@@ -41,6 +42,8 @@ public class Main {
             System.out.println("8. Withdraw Money");
             System.out.println("9. Transfer Money");
             System.out.println("10. get history Money");
+            System.out.println("11. get Account transaction history ");
+
 
             System.out.println("enter your choice");
 
@@ -225,7 +228,7 @@ public class Main {
                         for (Transaction t : transactionHistory) {
 
                             System.out.println("Transaction Id : " + t.getId());
-                            System.out.println("Account Id : " + t.getAccountID());
+                            System.out.println("Account Id : " + t.getAccountId());
                             System.out.println("Transaction Type : " + t.getTransactionType());
                             System.out.println("Amount : " + t.getAmount());
                             System.out.println("Description : " + t.getDescription());
@@ -237,6 +240,27 @@ public class Main {
 
                         break;
 
+                    case 11:
+
+
+                        List<AccountTransactionDetails> details = service.getAllTransactionDetails();
+                        System.out.println("account Transaction details : ");
+                        System.out.println("========================");
+                        for (AccountTransactionDetails t : details) {
+
+                            System.out.println("Transaction Id : " + t.getTransactionId());
+                            System.out.println("Account Id : " + t.getAccountId());
+                            System.out.println("Transaction Type : " + t.getTransactionType());
+                            System.out.println("Amount : " + t.getAmount());
+                            System.out.println("Description : " + t.getDescription());
+                            System.out.println("Time created  : " + t.getCreatedAt());
+
+
+                            System.out.println("========================");
+
+                        }
+
+                        break;
                     default:
                         System.out.println("account creation failed ");
 

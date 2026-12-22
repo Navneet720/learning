@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 public class Transaction {
 
     private int id;
-    private int accountID;
+    private int accountId;
     private String transactionType;
     private double amount;
     private String description;
@@ -13,9 +13,9 @@ public class Transaction {
 
 //    Transaction t = new Transaction(1, 10, "deposit", 10.0, "sending", LocalDateTime.now());
 
-    public Transaction(int id, int accountID, String transactionType, double amount, String description, LocalDateTime createdAt) {
+    public Transaction(int id, int accountId, String transactionType, double amount, String description, LocalDateTime createdAt) {
         this.id = id;
-        this.accountID = accountID;
+        this.accountId = accountId;
         this.transactionType = transactionType;
         this.amount = amount;
         this.description = description;
@@ -30,12 +30,12 @@ public class Transaction {
         this.id = id;
     }
 
-    public int getAccountID() {
-        return accountID;
+    public int getAccountId() {
+        return accountId;
     }
 
-    public void setAccountID(int accountID) {
-        this.accountID = accountID;
+    public void setAccountId(int accountId) {
+        this.accountId = accountId;
     }
 
     public String getTransactionType() {
@@ -76,7 +76,7 @@ public class Transaction {
 
         return "Transaction{" +
                 "id=" + id +
-                ", accountID=" + accountID +
+                ", accountId=" + accountId +
                 ", transactionType='" + transactionType + '\'' +
                 ", amount=" + amount +
                 ", description='" + description + '\'' +

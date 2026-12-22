@@ -2,6 +2,7 @@ package com.bank.service;
 
 import com.bank.dao.AccountDAO;
 import com.bank.model.Account;
+import com.bank.model.AccountTransactionDetails;
 import com.bank.model.Transaction;
 import com.bank.exception.AccountNotFoundException;
 import com.bank.exception.DuplicateAccountException;
@@ -121,6 +122,10 @@ public class AccountService {
         if (!Double.isFinite(amount) || amount <= 0) {
             throw new InvalidTransactionException("Transaction amount must be a finite, positive amount");
         }
+    }
+
+    public List<AccountTransactionDetails> getAllTransactionDetails() {
+        return accountDAO.getAllTransactionDetails();
     }
 
 

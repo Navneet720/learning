@@ -1,6 +1,7 @@
 package com.bank.dao;
 
 import com.bank.model.Account;
+import com.bank.model.AccountTransactionDetails;
 import com.bank.model.Transaction;
 
 import java.util.List;
@@ -28,4 +29,5 @@ public interface AccountDAO {
 
     List<Transaction> getTransactionHistory(int accountId);
 
+    List<AccountTransactionDetails> getAllTransactionDetails();
 }

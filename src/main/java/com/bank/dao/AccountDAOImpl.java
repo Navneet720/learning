@@ -2,6 +2,7 @@ package com.bank.dao;
 
 
 import com.bank.model.Account;
+import com.bank.model.AccountTransactionDetails;
 import com.bank.model.Transaction;
 import com.bank.util.DBConnection;
 import com.bank.exception.DuplicateAccountException;
@@ -268,7 +269,6 @@ public class AccountDAOImpl implements AccountDAO {
     }
 
 
-
     private void insertTransaction(Connection con, int accountId, String transactionType, double amount, String description) {
 
         String sql = "INSERT INTO transactions (account_id,transaction_type,amount,description) VALUES (?,?,?,?)";
@@ -320,5 +320,44 @@ public class AccountDAOImpl implements AccountDAO {
         return transactions;
     }
 
+
+    public List<AccountTransactionDetails> getAllTransactionDetails() {
+
+        List<AccountTransactionDetails> transactionDetails = new ArrayList<>();
+
+
+        String sql = "select t.id as transaction_id\n" +
+                ",a.id as account_id ,\n" +
+                "a.account_holder,t.transaction_type,\n" +
+                "t.amount ,t.description ,t.created_at\n" +
+                "from accounts a\n" +
+                "Inner JOIN transactions t\n" +
+                "ON a.id=t.account_id order by t.created_at DESC,t.id DESC ;\n";
+
+        try (
+                Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery();
+        ) {
+            while (rs.next()) {
+
+                Timestamp timestamp = rs.getTimestamp("created_at");
+
+                AccountTransactionDetails accountTransactionDetails = new AccountTransactionDetails(
+                        rs.getInt("transaction_id"),
+                        rs.getInt("account_id"), rs.getString("account_holder"),
+                        rs.getString("transaction_type"), rs.getDouble("amount"),
+                        rs.getString("description"), timestamp.toLocalDateTime()
+                );
+
+                transactionDetails.add(accountTransactionDetails);
+            }
+
+
+        } catch (SQLException e) {
+            throw new DatabaseOperationException("Could not load accounts.", e);
+        }
+        return transactionDetails;
+    }
 
 }
