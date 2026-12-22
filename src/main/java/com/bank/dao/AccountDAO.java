@@ -10,6 +10,8 @@ public interface AccountDAO {
 
     public boolean createAccount(Account account);
 
+    boolean accountNumberExists(String accountNumber);
+
     public List<Account> getAllAccounts();
 
     public boolean updateAccount(int id, String name);

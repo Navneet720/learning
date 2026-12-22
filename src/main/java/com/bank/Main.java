@@ -5,6 +5,13 @@ import com.bank.dao.AccountDAOImpl;
 import com.bank.model.Account;
 import com.bank.model.Transaction;
 import com.bank.service.AccountService;
+import com.bank.exception.AccountNotFoundException;
+import com.bank.exception.DuplicateAccountException;
+import com.bank.exception.InsufficientFundsException;
+import com.bank.exception.InvalidAccountException;
+import com.bank.exception.InvalidTransactionException;
+import com.bank.exception.DatabaseOperationException;
+import com.bank.exception.AccountDeletionException;
 
 import java.util.List;
 import java.util.Scanner;
@@ -234,6 +241,11 @@ public class Main {
                         System.out.println("account creation failed ");
 
                 }
+            } catch (AccountNotFoundException | DuplicateAccountException |
+                     InsufficientFundsException | InvalidAccountException |
+                     InvalidTransactionException | DatabaseOperationException |
+                     AccountDeletionException e) {
+                System.out.println(e.getMessage());
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number or amount. Please try again.");
             } catch (Exception e) {

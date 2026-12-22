@@ -3,6 +3,11 @@ package com.bank.service;
 import com.bank.dao.AccountDAO;
 import com.bank.model.Account;
 import com.bank.model.Transaction;
+import com.bank.exception.AccountNotFoundException;
+import com.bank.exception.DuplicateAccountException;
+import com.bank.exception.InsufficientFundsException;
+import com.bank.exception.InvalidAccountException;
+import com.bank.exception.InvalidTransactionException;
 
 import java.util.List;
 
@@ -18,26 +23,29 @@ public class AccountService {
 
     public boolean createAccount(Account account) {
         if (account == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidAccountException(
                     "Account cannot be null"
             );
         }
         if (account.getAccountHolder() == null || account.getAccountHolder().trim().isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new InvalidAccountException(
                     "Account holder name cannot be blank"
             );
         }
         if (account.getAccountNumber() == null || account.getAccountNumber().trim().isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new InvalidAccountException(
                     "Account number cannot be blank"
             );
         }
         if (!Double.isFinite(account.getBalance()) || account.getBalance() < 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidAccountException(
                     "Balance must be a finite, non-negative amount"
             );
         }
 
+        if (accountDAO.accountNumberExists(account.getAccountNumber())) {
+            throw new DuplicateAccountException(account.getAccountNumber());
+        }
         return accountDAO.createAccount(account);
     }
 
@@ -48,24 +56,29 @@ public class AccountService {
     public boolean updateAccount(int id, String name) {
         validateId(id);
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Account holder name cannot be blank");
+            throw new InvalidAccountException("Account holder name cannot be blank");
         }
+        getAccountById(id);
         return accountDAO.updateAccount(id, name);
     }
 
     public Account getAccountById(int id) {
         validateId(id);
-        return accountDAO.getAccountById(id);
+        Account account = accountDAO.getAccountById(id);
+        if (account == null) throw new AccountNotFoundException(id);
+        return account;
     }
 
     public boolean deleteAccount(int id) {
         validateId(id);
+        getAccountById(id);
         return accountDAO.deleteAccount(id);
     }
 
     public boolean depositMoney(int id, double amount) {
         validateId(id);
         validateTransactionAmount(amount);
+        getAccountById(id);
         return accountDAO.depositMoney(id, amount);
     }
 
@@ -73,6 +86,8 @@ public class AccountService {
     public boolean withdrawMoney(int id, double amount) {
         validateId(id);
         validateTransactionAmount(amount);
+        Account account = getAccountById(id);
+        if (account.getBalance() < amount) throw new InsufficientFundsException(id);
         return accountDAO.withdrawMoney(id, amount);
     }
 
@@ -81,9 +96,12 @@ public class AccountService {
         validateId(fromAccountId);
         validateId(toAccountId);
         if (fromAccountId == toAccountId) {
-            throw new IllegalArgumentException("Source and destination accounts must be different");
+            throw new InvalidTransactionException("Source and destination accounts must be different");
         }
         validateTransactionAmount(amount);
+        Account source = getAccountById(fromAccountId);
+        getAccountById(toAccountId);
+        if (source.getBalance() < amount) throw new InsufficientFundsException(fromAccountId);
         return accountDAO.transferMoney(fromAccountId, toAccountId, amount);
     }
 
@@ -95,13 +113,13 @@ public class AccountService {
 
     private void validateId(int id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("Account ID must be positive");
+            throw new InvalidTransactionException("Account ID must be positive");
         }
     }
 
     private void validateTransactionAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) {
-            throw new IllegalArgumentException("Transaction amount must be a finite, positive amount");
+            throw new InvalidTransactionException("Transaction amount must be a finite, positive amount");
         }
     }
 

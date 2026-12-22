@@ -4,6 +4,9 @@ package com.bank.dao;
 import com.bank.model.Account;
 import com.bank.model.Transaction;
 import com.bank.util.DBConnection;
+import com.bank.exception.DuplicateAccountException;
+import com.bank.exception.DatabaseOperationException;
+import com.bank.exception.AccountDeletionException;
 
 import java.sql.*;
 import java.time.LocalDateTime;
@@ -27,10 +30,25 @@ public class AccountDAOImpl implements AccountDAO {
             int rows = ps.executeUpdate();
             return rows > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            if ("23505".equals(e.getSQLState())) {
+                throw new DuplicateAccountException(account.getAccountNumber());
+            }
+            throw new DatabaseOperationException("Could not create account.", e);
         }
 
+    }
+
+    public boolean accountNumberExists(String accountNumber) {
+        String sql = "SELECT 1 FROM accounts WHERE account_number = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, accountNumber);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseOperationException("Could not check account number.", e);
+        }
     }
 
     public List<Account> getAllAccounts() {
@@ -54,6 +72,7 @@ public class AccountDAOImpl implements AccountDAO {
 
 
         } catch (SQLException e) {
+            throw new DatabaseOperationException("Could not load accounts.", e);
         }
         return accounts;
     }
@@ -74,8 +93,7 @@ public class AccountDAOImpl implements AccountDAO {
             return rows > 0;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DatabaseOperationException("Could not update account.", e);
         }
     }
 
@@ -96,10 +114,10 @@ public class AccountDAOImpl implements AccountDAO {
             return rows > 0;
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            return false;
+            if ("23503".equals(e.getSQLState())) {
+                throw new AccountDeletionException("Account has linked records and cannot be deleted.", e);
+            }
+            throw new DatabaseOperationException("Could not delete account.", e);
         }
     }
 
@@ -129,8 +147,7 @@ public class AccountDAOImpl implements AccountDAO {
             }
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
+            throw new DatabaseOperationException("Could not find account.", e);
         }
 
         return null;
@@ -157,10 +174,7 @@ public class AccountDAOImpl implements AccountDAO {
             return rows > 0;
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            return false;
+            throw new DatabaseOperationException("Could not deposit money.", e);
         }
     }
 
@@ -187,10 +201,7 @@ public class AccountDAOImpl implements AccountDAO {
             return rows > 0;
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            return false;
+            throw new DatabaseOperationException("Could not withdraw money.", e);
         }
     }
 
@@ -251,8 +262,7 @@ public class AccountDAOImpl implements AccountDAO {
                 throw e;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DatabaseOperationException("Could not transfer money.", e);
         }
 
     }
@@ -271,8 +281,8 @@ public class AccountDAOImpl implements AccountDAO {
             ps.setString(4, description);
             ps.executeUpdate();
 
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            throw new DatabaseOperationException("Could not record transaction.", e);
         }
     }
 
@@ -304,8 +314,8 @@ public class AccountDAOImpl implements AccountDAO {
                 }
 
             }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new DatabaseOperationException("Could not load transaction history.", e);
         }
         return transactions;
     }
