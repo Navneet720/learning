@@ -13,6 +13,7 @@ import com.bank.exception.InvalidAccountException;
 import com.bank.exception.InvalidTransactionException;
 import com.bank.exception.DatabaseOperationException;
 import com.bank.exception.AccountDeletionException;
+import com.bank.util.DBConnection;
 
 import java.util.List;
 import java.util.Scanner;
@@ -26,7 +27,8 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         AccountService service = new AccountService(accountDAO);
 
-        while (true) {
+        try {
+            while (true) {
 
             System.out.println("===============================");
             System.out.println("=========BANK System =========");
@@ -275,6 +277,9 @@ public class Main {
             } catch (Exception e) {
                 System.out.println("something went wrong" + e.getMessage());
             }
+            }
+        } finally {
+            DBConnection.shutdown();
         }
 
     }
