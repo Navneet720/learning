@@ -28,12 +28,12 @@ public class AccountService {
                     "Account cannot be null"
             );
         }
-        if (account.getAccountHolder() == null || account.getAccountHolder().trim().isEmpty()) {
+        if (account.getAccountHolder() == null || account.getAccountHolder().isBlank()) {
             throw new InvalidAccountException(
                     "Account holder name cannot be blank"
             );
         }
-        if (account.getAccountNumber() == null || account.getAccountNumber().trim().isEmpty()) {
+        if (account.getAccountNumber() == null || account.getAccountNumber().isBlank()) {
             throw new InvalidAccountException(
                     "Account number cannot be blank"
             );
@@ -56,7 +56,7 @@ public class AccountService {
 
     public boolean updateAccount(int id, String name) {
         validateId(id);
-        if (name == null || name.trim().isEmpty()) {
+        if (name == null || name.isBlank()) {
             throw new InvalidAccountException("Account holder name cannot be blank");
         }
         getAccountById(id);
