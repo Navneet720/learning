@@ -54,7 +54,7 @@ public class Main {
 
                 switch (choice) {
 
-                    case 1:
+                    case 1 -> {
 
                         System.out.println("Enter Customer name");
                         String name = sc.nextLine();
@@ -75,9 +75,9 @@ public class Main {
                             System.out.println("account creation failed ");
                         }
 
-                        break;
 
-                    case 2:
+                    }
+                    case 2 -> {
 
                         List<Account> accounts = service.getAllAccounts();
 
@@ -93,9 +93,9 @@ public class Main {
 
                         }
 
-                        break;
 
-                    case 3:
+                    }
+                    case 3 -> {
 
                         System.out.print("Enter account ID: ");
 
@@ -120,9 +120,9 @@ public class Main {
                             System.out.println("Account not found.");
 
                         }
-                        break;
 
-                    case 4:
+                    }
+                    case 4 -> {
 
                         System.out.println("Enter account ID ");
                         int updateId = Integer.parseInt(sc.nextLine());
@@ -138,9 +138,9 @@ public class Main {
                             System.out.println("Account update failed");
                         }
 
-                        break;
 
-                    case 5:
+                    }
+                    case 5 -> {
 
                         System.out.println("enter account ID");
                         int deleteId = Integer.parseInt(sc.nextLine());
@@ -153,16 +153,17 @@ public class Main {
                             System.out.println("Account not found or deletion failed!");
                         }
 
-                        break;
 
 
-                    case 6:
+                    }
+                    case 6 -> {
                         System.out.println("thanks for using bank");
                         sc.close();
 
                         return;
 
-                    case 7:
+                    }
+                    case 7 -> {
 
                         System.out.print("Enter account ID: ");
                         int depositId = Integer.parseInt(sc.nextLine());
@@ -179,8 +180,8 @@ public class Main {
                             System.out.println("Account not found or deposit failed!");
                         }
 
-                        break;
-                    case 8:
+                    }
+                    case 8 -> {
 
                         System.out.print("Enter account ID: ");
                         int withdrawId = Integer.parseInt(sc.nextLine());
@@ -197,9 +198,9 @@ public class Main {
                             System.out.println("Insufficient balance or account not found!");
                         }
 
-                        break;
 
-                    case 9:
+                    }
+                    case 9 -> {
                         System.out.print("Enter account ID From: ");
                         int transferIdFrom = Integer.parseInt(sc.nextLine());
 
@@ -217,9 +218,9 @@ public class Main {
                             System.out.println("Transfer failed: check the accounts and available balance.");
                         }
 
-                        break;
 
-                    case 10:
+                    }
+                    case 10 -> {
 
                         System.out.print("Enter account ID  ");
                         int getTransactionId = Integer.parseInt(sc.nextLine());
@@ -240,9 +241,9 @@ public class Main {
 
                         }
 
-                        break;
 
-                    case 11:
+                    }
+                    case 11 -> {
 
 
                         List<AccountTransactionDetails> details = service.getAllTransactionDetails();
@@ -250,22 +251,23 @@ public class Main {
                         System.out.println("========================");
                         for (AccountTransactionDetails t : details) {
 
-                            System.out.println("Transaction Id : " + t.getTransactionId());
-                            System.out.println("Account Id : " + t.getAccountId());
-                            System.out.println("Transaction Type : " + t.getTransactionType());
-                            System.out.println("Amount : " + t.getAmount());
-                            System.out.println("Description : " + t.getDescription());
-                            System.out.println("Time created  : " + t.getCreatedAt());
+                            System.out.println("Transaction Id : " + t.transactionId());
+                            System.out.println("Account Id : " + t.accountId());
+                            System.out.println("Transaction Type : " + t.transactionType());
+                            System.out.println("Amount : " + t.amount());
+                            System.out.println("Description : " + t.description());
+                            System.out.println("Time created  : " + t.createdAt());
 
 
                             System.out.println("========================");
 
                         }
 
-                        break;
-                    default:
+                    }
+                    default -> {
                         System.out.println("account creation failed ");
 
+                    }
                 }
             } catch (AccountNotFoundException | DuplicateAccountException |
                      InsufficientFundsException | InvalidAccountException |

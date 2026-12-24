@@ -19,7 +19,10 @@ public class AccountDAOImpl implements AccountDAO {
 
     public boolean createAccount(Account account) {
 
-        String sql = "INSERT INTO accounts (account_holder,account_number,balance) VALUES (?,?,?)";
+        String sql = """
+                INSERT INTO accounts (account_holder, account_number, balance)
+                VALUES (?, ?, ?)
+                """;
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);) {
@@ -40,7 +43,11 @@ public class AccountDAOImpl implements AccountDAO {
     }
 
     public boolean accountNumberExists(String accountNumber) {
-        String sql = "SELECT 1 FROM accounts WHERE account_number = ?";
+        String sql = """
+                SELECT 1
+                FROM accounts
+                WHERE account_number = ?
+                """;
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, accountNumber);
@@ -55,7 +62,10 @@ public class AccountDAOImpl implements AccountDAO {
     public List<Account> getAllAccounts() {
         List<Account> accounts = new ArrayList<>();
 
-        String sql = "select * from accounts";
+        String sql = """
+                SELECT *
+                FROM accounts
+                """;
         try (
                 Connection con = DBConnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql);
@@ -81,7 +91,11 @@ public class AccountDAOImpl implements AccountDAO {
 
     public boolean updateAccount(int id, String name) {
 
-        String sql = "UPDATE accounts SET account_holder = ? WHERE id = ?";
+        String sql = """
+                UPDATE accounts
+                SET account_holder = ?
+                WHERE id = ?
+                """;
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -100,7 +114,10 @@ public class AccountDAOImpl implements AccountDAO {
 
     public boolean deleteAccount(int id) {
 
-        String sql = "DELETE FROM accounts WHERE id = ?";
+        String sql = """
+                DELETE FROM accounts
+                WHERE id = ?
+                """;
 
         try (
                 Connection con = DBConnection.getConnection();
@@ -125,7 +142,11 @@ public class AccountDAOImpl implements AccountDAO {
 
     public Account getAccountById(int id) {
 
-        String sql = "SELECT * FROM accounts WHERE id = ?";
+        String sql = """
+                SELECT *
+                FROM accounts
+                WHERE id = ?
+                """;
 
         try (
                 Connection con = DBConnection.getConnection();
@@ -156,9 +177,11 @@ public class AccountDAOImpl implements AccountDAO {
 
     public boolean depositMoney(int id, double amount) {
 
-        String sql = "UPDATE accounts " +
-                "SET balance = balance + ? " +
-                "WHERE id = ?";
+        String sql = """
+                UPDATE accounts
+                SET balance = balance + ?
+                WHERE id = ?
+                """;
 
         try (
                 Connection con = DBConnection.getConnection();
@@ -181,9 +204,11 @@ public class AccountDAOImpl implements AccountDAO {
 
     public boolean withdrawMoney(int id, double amount) {
 
-        String sql = "UPDATE accounts " +
-                "SET balance = balance - ? " +
-                "WHERE id = ? AND balance >= ?";
+        String sql = """
+                UPDATE accounts
+                SET balance = balance - ?
+                WHERE id = ? AND balance >= ?
+                """;
 
         try (
                 Connection con = DBConnection.getConnection();
@@ -208,9 +233,23 @@ public class AccountDAOImpl implements AccountDAO {
 
     public boolean transferMoney(int fromAccountId, int toAccountId, double amount) {
 
-        String lockSql = "SELECT id FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE";
-        String debitSql = "UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance >= ?";
-        String creditSql = "UPDATE accounts SET balance = balance + ? WHERE id = ?";
+        String lockSql = """
+                SELECT id
+                FROM accounts
+                WHERE id IN (?, ?)
+                ORDER BY id
+                FOR UPDATE
+                """;
+        String debitSql = """
+                UPDATE accounts
+                SET balance = balance - ?
+                WHERE id = ? AND balance >= ?
+                """;
+        String creditSql = """
+                UPDATE accounts
+                SET balance = balance + ?
+                WHERE id = ?
+                """;
 
         try (Connection con = DBConnection.getConnection()) {
             con.setAutoCommit(false);
@@ -271,7 +310,10 @@ public class AccountDAOImpl implements AccountDAO {
 
     private void insertTransaction(Connection con, int accountId, String transactionType, double amount, String description) {
 
-        String sql = "INSERT INTO transactions (account_id,transaction_type,amount,description) VALUES (?,?,?,?)";
+        String sql = """
+                INSERT INTO transactions (account_id, transaction_type, amount, description)
+                VALUES (?, ?, ?, ?)
+                """;
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -289,7 +331,12 @@ public class AccountDAOImpl implements AccountDAO {
     public List<Transaction> getTransactionHistory(int accountId) {
         List<Transaction> transactions = new ArrayList<>();
 
-        String sql = "SELECT id, account_id, transaction_type, amount, description, created_at FROM transactions WHERE account_id=? ORDER BY created_at DESC, id DESC";
+        String sql = """
+                SELECT id, account_id, transaction_type, amount, description, created_at
+                FROM transactions
+                WHERE account_id = ?
+                ORDER BY created_at DESC, id DESC
+                """;
 
         try (
                 Connection con = DBConnection.getConnection();
@@ -326,13 +373,18 @@ public class AccountDAOImpl implements AccountDAO {
         List<AccountTransactionDetails> transactionDetails = new ArrayList<>();
 
 
-        String sql = "select t.id as transaction_id\n" +
-                ",a.id as account_id ,\n" +
-                "a.account_holder,t.transaction_type,\n" +
-                "t.amount ,t.description ,t.created_at\n" +
-                "from accounts a\n" +
-                "Inner JOIN transactions t\n" +
-                "ON a.id=t.account_id order by t.created_at DESC,t.id DESC ;\n";
+        String sql = """
+                select t.id as transaction_id,
+                       a.id as account_id,
+                       a.account_holder,
+                       t.transaction_type,
+                       t.amount,
+                       t.description,
+                       t.created_at
+                from accounts a
+                inner join transactions t on a.id = t.account_id
+                order by t.created_at desc, t.id desc;
+                """;
 
         try (
                 Connection con = DBConnection.getConnection();
