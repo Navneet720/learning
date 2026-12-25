@@ -2,85 +2,16 @@ package com.bank.model;
 
 import java.time.LocalDateTime;
 
-public class Transaction {
 
-    private int id;
-    private int accountId;
-    private String transactionType;
-    private double amount;
-    private String description;
-    private LocalDateTime createdAt;
-
-//    Transaction t = new Transaction(1, 10, "deposit", 10.0, "sending", LocalDateTime.now());
-
-    public Transaction(int id, int accountId, String transactionType, double amount, String description, LocalDateTime createdAt) {
-        this.id = id;
-        this.accountId = accountId;
-        this.transactionType = transactionType;
-        this.amount = amount;
-        this.description = description;
-        this.createdAt = createdAt;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public int getAccountId() {
-        return accountId;
-    }
-
-    public void setAccountId(int accountId) {
-        this.accountId = accountId;
-    }
-
-    public String getTransactionType() {
-        return transactionType;
-    }
-
-    public void setTransactionType(String transactionType) {
-        this.transactionType = transactionType;
-    }
-
-    public double getAmount() {
-        return amount;
-    }
-
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    @Override
-    public String toString() {
-
-
-        return "Transaction{" +
-                "id=" + id +
-                ", accountId=" + accountId +
-                ", transactionType='" + transactionType + '\'' +
-                ", amount=" + amount +
-                ", description='" + description + '\'' +
-                ", createdAt=" + createdAt +
-                '}';
-    }
+//java 16 records
+public record Transaction(
+        int id,
+        int accountId,
+        String transactionType,
+        double amount,
+        String description,
+        LocalDateTime createdAt
+) {
 }
+
+

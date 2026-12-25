@@ -230,12 +230,12 @@ public class Main {
                         System.out.println("========================");
                         for (Transaction t : transactionHistory) {
 
-                            System.out.println("Transaction Id : " + t.getId());
-                            System.out.println("Account Id : " + t.getAccountId());
-                            System.out.println("Transaction Type : " + t.getTransactionType());
-                            System.out.println("Amount : " + t.getAmount());
-                            System.out.println("Description : " + t.getDescription());
-                            System.out.println("Time created  : " + t.getCreatedAt());
+                            System.out.println("Transaction Id : " + t.id());
+                            System.out.println("Account Id : " + t.accountId());
+                            System.out.println("Transaction Type : " + t.transactionType());
+                            System.out.println("Amount : " + t.amount());
+                            System.out.println("Description : " + t.description());
+                            System.out.println("Time created  : " + t.createdAt());
 
                             System.out.println("========================");
 
