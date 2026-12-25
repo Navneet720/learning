@@ -6,6 +6,7 @@ import com.bank.model.Account;
 import com.bank.model.AccountTransactionDetails;
 import com.bank.model.Transaction;
 import com.bank.service.AccountService;
+import com.bank.service.AccountServiceImpl;
 import com.bank.exception.AccountNotFoundException;
 import com.bank.exception.DuplicateAccountException;
 import com.bank.exception.InsufficientFundsException;
@@ -25,7 +26,7 @@ public class Main {
 
         AccountDAO accountDAO = new AccountDAOImpl();
         Scanner sc = new Scanner(System.in);
-        AccountService service = new AccountService(accountDAO);
+        AccountService service = new AccountServiceImpl(accountDAO);
 
         try {
             while (true) {
