@@ -9,16 +9,18 @@ import java.sql.SQLException;
 //get  database connection from connection pool
 public class DBConnection {
 
+    private static HikariDataSource dataSource;
 
-    private static final HikariDataSource dataSource;
 
-    private static final HikariConfig config = new HikariConfig();
+    public static void initialize() {
+        HikariConfig config = new HikariConfig();
 
-    static {
+        
+        config.setDriverClassName("org.postgresql.Driver");
 
-        config.setJdbcUrl("jdbc:postgresql://localhost:5432/banking_db");
-        config.setUsername("navneetpandey");
-        config.setPassword("96993123");
+        config.setJdbcUrl(System.getenv("DB_URL"));
+        config.setUsername(System.getenv("DB_USERNAME"));
+        config.setPassword(System.getenv("DB_PASSWORD"));
 
         config.setMaximumPoolSize(10); // The pool can hold up to 10 connections total, idle and in-use.
         config.setMinimumIdle(2);      // HikariCP tries to keep at least 2 idle connections in the pool.
@@ -27,9 +29,10 @@ public class DBConnection {
         // but only when idle connections exceed minimumIdle.
         config.setMaxLifetime(1800000); // A connection is retired after about 30 minutes;
         // HikariCP may retire it slightly earlier.
-        dataSource = new HikariDataSource(config);
 
+        dataSource = new HikariDataSource(config);
     }
+
 
 
     public static Connection getConnection() throws SQLException {
