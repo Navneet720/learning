@@ -71,7 +71,7 @@ public class Main {
 
                         if (created) {
 
-                            System.out.println("account create succesfully ");
+                            System.out.println("account create successfully ");
                         } else {
                             System.out.println("account creation failed ");
                         }

@@ -3,6 +3,7 @@ package com.bank.servlet;
 
 import com.bank.dao.AccountDAO;
 import com.bank.dao.AccountDAOImpl;
+import com.bank.dto.CreateAccountRequest;
 import com.bank.model.Account;
 import com.bank.service.AccountService;
 import com.bank.service.AccountServiceImpl;
@@ -64,4 +65,37 @@ public class AccountServlet extends HttpServlet {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+        try {
+
+            CreateAccountRequest requestDTO = objectMapper.readValue(
+                    request.getInputStream(), CreateAccountRequest.class);
+
+            Account account = new Account(
+                    requestDTO.accountHolder(), requestDTO.accountNumber(), requestDTO.balance()
+            );
+            boolean created = service.createAccount(account);
+
+            if (created) {
+
+                response.setStatus(HttpServletResponse.SC_CREATED);
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+
+            } else {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+            }
+
+            objectMapper.writeValue(response.getWriter(), "Message: Account create successfully ");
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
