@@ -7,7 +7,7 @@ import com.bank.exception.InsufficientFundsException;
 import com.bank.exception.InvalidAccountException;
 import com.bank.exception.InvalidTransactionException;
 import com.bank.model.Account;
-import com.bank.model.AccountTransactionDetails;
+import com.bank.dto.AccountTransactionDetails;
 import com.bank.model.Transaction;
 
 import java.util.List;

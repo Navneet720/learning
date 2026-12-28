@@ -1,4 +1,4 @@
-package com.bank.model;
+package com.bank.dto;
 
 import java.time.LocalDateTime;
 

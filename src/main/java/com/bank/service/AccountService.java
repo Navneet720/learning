@@ -1,7 +1,7 @@
 package com.bank.service;
 
 import com.bank.model.Account;
-import com.bank.model.AccountTransactionDetails;
+import com.bank.dto.AccountTransactionDetails;
 import com.bank.model.Transaction;
 
 import java.util.List;

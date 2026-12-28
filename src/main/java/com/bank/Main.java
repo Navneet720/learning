@@ -3,7 +3,7 @@ package com.bank;
 import com.bank.dao.AccountDAO;
 import com.bank.dao.AccountDAOImpl;
 import com.bank.model.Account;
-import com.bank.model.AccountTransactionDetails;
+import com.bank.dto.AccountTransactionDetails;
 import com.bank.model.Transaction;
 import com.bank.service.AccountService;
 import com.bank.service.AccountServiceImpl;
@@ -18,9 +18,13 @@ import com.bank.util.DBConnection;
 
 import java.util.List;
 import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 public class Main {
+
+    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
 
     public static void main(String[] args) {
 
@@ -278,7 +282,8 @@ public class Main {
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number or amount. Please try again.");
             } catch (Exception e) {
-                System.out.println("something went wrong" + e.getMessage());
+                LOGGER.log(Level.SEVERE, "Unexpected banking application error", e);
+                System.out.println("Something went wrong. Check the application log.");
             }
             }
         } finally {

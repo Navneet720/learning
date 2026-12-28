@@ -2,7 +2,7 @@ package com.bank.dao;
 
 
 import com.bank.model.Account;
-import com.bank.model.AccountTransactionDetails;
+import com.bank.dto.AccountTransactionDetails;
 import com.bank.model.Transaction;
 import com.bank.util.DBConnection;
 import com.bank.exception.DuplicateAccountException;
@@ -10,7 +10,6 @@ import com.bank.exception.DatabaseOperationException;
 import com.bank.exception.AccountDeletionException;
 
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
